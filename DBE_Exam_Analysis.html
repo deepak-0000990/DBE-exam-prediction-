@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBE Exam Analysis — CSPC2004</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1f2535;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #a8ff3e;
+    --accent4: #c77dff;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --vh: #ff4d6d;
+    --h: #ff9f1c;
+    --m: #2ec4b6;
+    --l: #6b7280;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: 'DBE';
+    position: absolute;
+    right: -20px; top: -30px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(180px, 20vw, 320px);
+    color: rgba(0,229,255,0.04);
+    pointer-events: none;
+    line-height: 1;
+    letter-spacing: -5px;
+  }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-tag::before { content: ''; width: 30px; height: 1px; background: var(--accent); }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 8vw, 100px);
+    letter-spacing: 2px;
+    line-height: 0.95;
+    color: #fff;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+  .badge-row {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-top: 30px;
+  }
+  .badge {
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .badge.vh { color: var(--vh); border-color: rgba(255,77,109,0.4); background: rgba(255,77,109,0.07); }
+  .badge.h  { color: var(--h);  border-color: rgba(255,159,28,0.4); background: rgba(255,159,28,0.07); }
+  .badge.m  { color: var(--m);  border-color: rgba(46,196,182,0.4); background: rgba(46,196,182,0.07); }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 40px 80px; }
+  
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 60px 0 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    letter-spacing: 1px;
+    color: #fff;
+    margin-bottom: 24px;
+  }
+
+  /* ─── MODULE CARDS ─── */
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .module-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .module-header {
+    padding: 20px 24px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+  }
+  .module-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.3;
+  }
+  .module-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; color: #fff; max-width: 260px; }
+  .module-hours {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .priority-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .p-vh { background: rgba(255,77,109,0.15); color: var(--vh); border: 1px solid rgba(255,77,109,0.3); }
+  .p-h  { background: rgba(255,159,28,0.15); color: var(--h);  border: 1px solid rgba(255,159,28,0.3); }
+  .p-m  { background: rgba(46,196,182,0.15);  color: var(--m);  border: 1px solid rgba(46,196,182,0.3); }
+
+  .module-body { padding: 20px 24px; }
+
+  .q-block { margin-bottom: 20px; }
+  .q-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .q-label.six { color: var(--accent3); }
+  .q-label.six::before { content: '6M'; padding: 2px 7px; border-radius: 3px; background: rgba(168,255,62,0.12); border: 1px solid rgba(168,255,62,0.3); font-size: 9px; }
+  .q-label.sixteen { color: var(--accent4); }
+  .q-label.sixteen::before { content: '16M'; padding: 2px 7px; border-radius: 3px; background: rgba(199,125,255,0.12); border: 1px solid rgba(199,125,255,0.3); font-size: 9px; }
+
+  .q-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .q-list li {
+    font-size: 13px;
+    color: #c8cdd8;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 5px;
+    border-left: 2px solid var(--border);
+    line-height: 1.4;
+  }
+  .q-list li.top { border-left-color: var(--accent); color: var(--text); }
+  .q-list li::before { content: '→ '; color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  /* ─── TOPIC TABLE ─── */
+  .topic-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .topic-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .topic-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(31,37,53,0.6);
+    vertical-align: middle;
+  }
+  .topic-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .imp-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .imp-vh { background: rgba(255,77,109,0.12); color: var(--vh); border: 1px solid rgba(255,77,109,0.25); }
+  .imp-h  { background: rgba(255,159,28,0.12); color: var(--h);  border: 1px solid rgba(255,159,28,0.25); }
+  .imp-m  { background: rgba(46,196,182,0.12);  color: var(--m);  border: 1px solid rgba(46,196,182,0.25); }
+  .imp-l  { background: rgba(107,114,128,0.12); color: var(--l);  border: 1px solid rgba(107,114,128,0.25); }
+
+  .qtype { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent4); }
+  .marks { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); }
+
+  /* ─── GRIDS ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media(max-width: 900px) { .two-col, .three-col { grid-template-columns: 1fr; } .modules-grid { grid-template-columns: 1fr; } }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .info-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    color: #fff;
+  }
+  .info-card.accent-border { border-top: 3px solid var(--accent); }
+  .info-card.accent2-border { border-top: 3px solid var(--accent2); }
+  .info-card.accent3-border { border-top: 3px solid var(--accent3); }
+  .info-card.accent4-border { border-top: 3px solid var(--accent4); }
+
+  .algo-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .algo-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 13px; color: #c8cdd8;
+  }
+  .algo-list li .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--accent);
+    line-height: 1.2;
+    min-width: 28px;
+  }
+
+  /* ─── STRATEGY ─── */
+  .strategy-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .strategy-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .strategy-header h3 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; color: #fff; letter-spacing: 1px; }
+  .strategy-body { padding: 0; }
+
+  .step {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(31,37,53,0.6);
+    transition: background 0.15s;
+  }
+  .step:hover { background: rgba(255,255,255,0.02); }
+  .step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    opacity: 0.4;
+    line-height: 1;
+    min-width: 36px;
+  }
+  .step-content h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .step-content p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* ─── PRIORITY ORDER ─── */
+  .priority-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .priority-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    opacity: 0.5;
+    min-width: 30px;
+  }
+  .priority-info h4 { font-size: 14px; font-weight: 700; color: #fff; }
+  .priority-info p { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .priority-bar {
+    margin-left: auto;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0.6;
+  }
+
+  /* ─── TOP 10 ─── */
+  .top10-list { list-style: none; counter-reset: q; display: flex; flex-direction: column; gap: 10px; }
+  .top10-list li {
+    counter-increment: q;
+    display: flex; gap: 16px; align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px 18px;
+    transition: border-color 0.2s;
+  }
+  .top10-list li:hover { border-color: rgba(0,229,255,0.3); }
+  .top10-list li::before {
+    content: counter(q, decimal-leading-zero);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    opacity: 0.35;
+    line-height: 1;
+    min-width: 40px;
+  }
+  .top10-content h4 { font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .top10-content p { font-size: 12px; color: var(--muted); }
+  .marks-tag {
+    margin-left: auto;
+    align-self: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    padding: 2px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .mt6 { color: var(--accent3); background: rgba(168,255,62,0.08); }
+  .mt16 { color: var(--accent4); background: rgba(199,125,255,0.08); }
+  .mt-both { color: var(--accent2); background: rgba(255,107,53,0.08); }
+
+  /* ─── MUST / SKIP ─── */
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .checklist li {
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 13px; color: #c8cdd8;
+    padding: 10px 14px;
+    border-radius: 5px;
+    background: var(--surface2);
+  }
+  .checklist li .icon { font-size: 16px; min-width: 20px; }
+
+  /* ─── DEFINITIONS ─── */
+  .def-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .def-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+  .def-card:hover { border-color: rgba(0,229,255,0.25); }
+  .def-card h4 {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .def-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── COMPARISON ─── */
+  .comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .comp-table th {
+    background: var(--surface2); padding: 10px 14px;
+    text-align: left; border-bottom: 2px solid var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 1px; color: var(--accent);
+  }
+  .comp-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: #c8cdd8;
+    vertical-align: top;
+  }
+  .comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .comp-table td:first-child { font-weight: 700; color: #fff; white-space: nowrap; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  /* ─── SCROLL ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate { animation: fadeUp 0.5s ease forwards; }
+
+  .highlight-box {
+    border: 1px solid rgba(255,77,109,0.3);
+    background: rgba(255,77,109,0.05);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #ffb3be;
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 16px;
+  }
+  .highlight-box::before { content: '⚡'; font-size: 18px; }
+
+  .tab-nav {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    width: fit-content;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-right: 1px solid var(--border);
+  }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+  .tab-btn:hover:not(.active) { background: var(--surface2); color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<div class="hero">
+  <div style="max-width:1400px; margin:0 auto; padding:0 40px;">
+    <div class="hero-tag">CSPC2004 · University Exam Predictor · Expert Analysis</div>
+    <h1>DATABASE<br><span>ENGINEERING</span><br>EXAM GUIDE</h1>
+    <p class="hero-sub">// 6-Mark &amp; 16-Mark Questions · All 5 Modules · Maximum Score Strategy</p>
+    <div class="badge-row">
+      <span class="badge vh">🔴 Very High Priority</span>
+      <span class="badge h">🟠 High Priority</span>
+      <span class="badge m">🟢 Medium Priority</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);align-self:center;margin-left:10px;">Total: 5 Modules · 40 hrs · Exam Optimized</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════ MODULE-WISE Q&A ═══════════════════════ -->
+<div class="section-label">01 — Module-wise Question Prediction</div>
+<h2>6-Mark &amp; 16-Mark Expected Questions</h2>
+
+<div class="modules-grid">
+
+  <!-- MODULE 1 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div>
+        <div class="module-num">01</div>
+        <div class="module-title">Introduction, DBMS Architecture &amp; ER Model</div>
+        <div class="module-hours">8 Hours · Foundation Module</div>
+      </div>
+      <span class="priority-pill p-h">HIGH</span>
+    </div>
+    <div class="module-body">
+      <div class="q-block">
+        <div class="q-label six">Short Questions (6 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Define DBMS. Explain advantages over File System.</li>
+          <li class="top">Differentiate DDL, DML with examples.</li>
+          <li>Explain Three-Schema Architecture with neat diagram.</li>
+          <li>Define Super Key, Candidate Key, Primary Key with examples.</li>
+          <li>What is Data Independence? Types with examples.</li>
+          <li>Explain Specialization and Generalization in ER Model.</li>
+        </ul>
+      </div>
+      <div class="q-block">
+        <div class="q-label sixteen">Long Questions (16 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Draw and explain a complete ER Diagram for a Banking System / Library Management / Hospital.</li>
+          <li class="top">Explain all components of Database System Architecture with diagram. Discuss Data Independence.</li>
+          <li>Explain ER Model concepts: Entities, Attributes, Relationships, Cardinality, Participation Constraints with diagram.</li>
+          <li>Explain Database Design Lifecycle. Discuss types of users in DBMS.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div>
+        <div class="module-num">02</div>
+        <div class="module-title">Relational Model, Algebra &amp; SQL</div>
+        <div class="module-hours">8 Hours · Highest Weightage</div>
+      </div>
+      <span class="priority-pill p-vh">VERY HIGH</span>
+    </div>
+    <div class="module-body">
+      <div class="q-block">
+        <div class="q-label six">Short Questions (6 Marks)</div>
+        <ul class="q-list">
+          <li class="top">State and explain Codd's 12 Rules.</li>
+          <li class="top">Write SQL queries using GROUP BY, HAVING, aggregate functions.</li>
+          <li class="top">Explain Entity Integrity and Referential Integrity with examples.</li>
+          <li>Differentiate Tuple Relational Calculus vs Domain Relational Calculus.</li>
+          <li>Write a PL/SQL procedure with cursor / trigger.</li>
+          <li>Explain relational algebra operations with notation and examples.</li>
+        </ul>
+      </div>
+      <div class="q-block">
+        <div class="q-label sixteen">Long Questions (16 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Given a schema, write complex SQL queries (JOIN, subquery, aggregate, GROUP BY, HAVING, EXISTS, nested queries).</li>
+          <li class="top">Explain all Relational Algebra operations with examples: σ, π, ×, ⋈, ∪, −, ÷, ρ. Solve given expressions.</li>
+          <li>Map a given ER Diagram to Relational Tables (ER-to-Relational Mapping). Apply all rules.</li>
+          <li>Explain Views, Triggers, Cursors, and Procedures in SQL/PL-SQL with syntax and examples.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div>
+        <div class="module-num">03</div>
+        <div class="module-title">Normalization &amp; Normal Forms</div>
+        <div class="module-hours">9 Hours · Most Asked Module</div>
+      </div>
+      <span class="priority-pill p-vh">VERY HIGH</span>
+    </div>
+    <div class="module-body">
+      <div class="q-block">
+        <div class="q-label six">Short Questions (6 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Define Functional Dependency. Explain Armstrong's Axioms.</li>
+          <li class="top">Define BCNF. How does it differ from 3NF? Give example.</li>
+          <li>Find the Minimal Cover / Canonical Cover for given FD set.</li>
+          <li>Define Multivalued Dependency. Explain 4NF with example.</li>
+          <li>Differentiate lossless join and dependency-preserving decomposition.</li>
+          <li>Explain 5NF / Join Dependency with example.</li>
+        </ul>
+      </div>
+      <div class="q-block">
+        <div class="q-label sixteen">Long Questions (16 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Given a relation and FDs, normalize step by step from 1NF → 2NF → 3NF → BCNF. Show all decompositions.</li>
+          <li class="top">Compute Closure of attribute sets. Find all Candidate Keys. Check and convert to given Normal Form.</li>
+          <li>Explain normalization algorithms: 3NF Synthesis Algorithm and BCNF Decomposition Algorithm with example.</li>
+          <li>Discuss informal design guidelines for relation schemas. Explain anomalies with examples.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div>
+        <div class="module-num">04</div>
+        <div class="module-title">File Structures, Indexing &amp; Query Optimization</div>
+        <div class="module-hours">8 Hours</div>
+      </div>
+      <span class="priority-pill p-h">HIGH</span>
+    </div>
+    <div class="module-body">
+      <div class="q-block">
+        <div class="q-label six">Short Questions (6 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Explain B-Tree and B+-Tree structure. State properties.</li>
+          <li class="top">Differentiate Primary Index, Secondary Index, and Clustering Index.</li>
+          <li>Explain Static vs Dynamic Hashing.</li>
+          <li>What is RAID? Explain RAID levels 0, 1, 5.</li>
+          <li>Explain query optimization using heuristics.</li>
+          <li>What is pipelining in query processing?</li>
+        </ul>
+      </div>
+      <div class="q-block">
+        <div class="q-label sixteen">Long Questions (16 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Insert/Delete into B-Tree and B+-Tree with step-by-step diagram. (Numerical)</li>
+          <li class="top">Explain query optimization: Heuristic rules, canonical form, transformation rules with examples.</li>
+          <li>Explain algorithms for SELECT and JOIN operations: Nested-loop join, Sort-merge join, Hash join.</li>
+          <li>Explain single-level ordered indexing: Dense vs Sparse indexes with advantages.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div>
+        <div class="module-num">05</div>
+        <div class="module-title">Transaction Processing &amp; Concurrency Control</div>
+        <div class="module-hours">7 Hours · Scoring Module</div>
+      </div>
+      <span class="priority-pill p-vh">VERY HIGH</span>
+    </div>
+    <div class="module-body">
+      <div class="q-block">
+        <div class="q-label six">Short Questions (6 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Define ACID properties. Explain each with example.</li>
+          <li class="top">Differentiate Conflict Serializability vs View Serializability.</li>
+          <li>Explain Two-Phase Locking (2PL) protocol with example.</li>
+          <li>What is Deadlock? Explain deadlock detection and prevention methods.</li>
+          <li>Explain Timestamp Ordering Protocol.</li>
+          <li>What is a Checkpoint? How does it aid recovery?</li>
+        </ul>
+      </div>
+      <div class="q-block">
+        <div class="q-label sixteen">Long Questions (16 Marks)</div>
+        <ul class="q-list">
+          <li class="top">Given a schedule, test for Conflict/View Serializability. Draw Precedence Graph. State if serializable.</li>
+          <li class="top">Explain Log-Based Recovery: Undo, Redo, Undo-Redo with BFIM/AFIM. Explain checkpointing.</li>
+          <li>Explain all Concurrency Control techniques: 2PL, Strict 2PL, Rigorous 2PL. Compare with Timestamp Protocol.</li>
+          <li>Explain Multiple Granularity Locking with intention locks. Draw lock compatibility matrix.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end modules-grid -->
+
+<!-- ═══════════════════════ ALL TOPICS TABLE ═══════════════════════ -->
+<div class="section-label">02 — Topic Priority Matrix</div>
+<h2>All Topics Ranked by Exam Probability</h2>
+
+<div style="overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:8px;">
+<table class="topic-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Topic</th>
+      <th>Module</th>
+      <th>Importance</th>
+      <th>Marks</th>
+      <th>Type</th>
+      <th>Why Important</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>SQL Queries (Complex + Nested)</td><td>2</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">16</td><td class="qtype">Practical/Problem</td><td>Every exam has 1 mandatory SQL question worth 16M</td></tr>
+    <tr><td>2</td><td>Normalization (1NF→BCNF)</td><td>3</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">16</td><td class="qtype">Numerical</td><td>Core theory; numericals are guaranteed every year</td></tr>
+    <tr><td>3</td><td>Transaction Serializability</td><td>5</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">16</td><td class="qtype">Numerical</td><td>Precedence graph problems appear in every exam</td></tr>
+    <tr><td>4</td><td>Relational Algebra</td><td>2</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">6+16</td><td class="qtype">Problem</td><td>Fundamental; asked every semester</td></tr>
+    <tr><td>5</td><td>ACID Properties</td><td>5</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Definition + example = easy 6M; very frequently asked</td></tr>
+    <tr><td>6</td><td>ER Diagram Drawing</td><td>1</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">16</td><td class="qtype">Diagram</td><td>Case study ER drawing is a classic 16M question</td></tr>
+    <tr><td>7</td><td>B-Tree / B+-Tree Operations</td><td>4</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">16</td><td class="qtype">Numerical</td><td>Insert/delete step-by-step numericals are very common</td></tr>
+    <tr><td>8</td><td>Functional Dependencies &amp; Closure</td><td>3</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">6+16</td><td class="qtype">Numerical</td><td>Closure/key finding problems asked every year</td></tr>
+    <tr><td>9</td><td>Two-Phase Locking (2PL)</td><td>5</td><td><span class="imp-badge imp-vh">Very High</span></td><td class="marks">6+16</td><td class="qtype">Theory+Diagram</td><td>Most important concurrency mechanism</td></tr>
+    <tr><td>10</td><td>Log-Based Recovery</td><td>5</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">16</td><td class="qtype">Theory</td><td>Undo/Redo/Undo-Redo always in long questions</td></tr>
+    <tr><td>11</td><td>ER-to-Relational Mapping</td><td>2</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">16</td><td class="qtype">Problem</td><td>Tested alongside ER design in many papers</td></tr>
+    <tr><td>12</td><td>Three-Schema Architecture</td><td>1</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6</td><td class="qtype">Theory+Diagram</td><td>Classic short question with diagram</td></tr>
+    <tr><td>13</td><td>BCNF vs 3NF</td><td>3</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6</td><td class="qtype">Comparison</td><td>Comparison + example = standard 6M</td></tr>
+    <tr><td>14</td><td>Hashing Techniques</td><td>4</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6+16</td><td class="qtype">Theory</td><td>Static vs Dynamic hashing often asked</td></tr>
+    <tr><td>15</td><td>Codd's 12 Rules</td><td>2</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Easy 6M; list-type definition question</td></tr>
+    <tr><td>16</td><td>Triggers and Stored Procedures</td><td>2</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6+16</td><td class="qtype">Practical</td><td>PL/SQL programming always asked</td></tr>
+    <tr><td>17</td><td>Deadlock Handling</td><td>5</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Detection, prevention, avoidance always short question</td></tr>
+    <tr><td>18</td><td>Minimal Cover / Canonical Cover</td><td>3</td><td><span class="imp-badge imp-h">High</span></td><td class="marks">6</td><td class="qtype">Numerical</td><td>Algorithm-based problem; frequently asked</td></tr>
+    <tr><td>19</td><td>Query Optimization (Heuristics)</td><td>4</td><td><span class="imp-badge imp-m">Medium</span></td><td class="marks">16</td><td class="qtype">Theory</td><td>Heuristic rules and query trees asked occasionally</td></tr>
+    <tr><td>20</td><td>RAID Levels</td><td>4</td><td><span class="imp-badge imp-m">Medium</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Short comparison question</td></tr>
+    <tr><td>21</td><td>Timestamp Ordering Protocol</td><td>5</td><td><span class="imp-badge imp-m">Medium</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Alternative to 2PL; comparison question</td></tr>
+    <tr><td>22</td><td>Tuple Relational Calculus</td><td>2</td><td><span class="imp-badge imp-m">Medium</span></td><td class="marks">6</td><td class="qtype">Problem</td><td>Expression writing; medium frequency</td></tr>
+    <tr><td>23</td><td>Multivalued Dependency &amp; 4NF</td><td>3</td><td><span class="imp-badge imp-m">Medium</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Short definition/example question</td></tr>
+    <tr><td>24</td><td>5NF / Join Dependency</td><td>3</td><td><span class="imp-badge imp-l">Low</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Rarely asked; skip if time is short</td></tr>
+    <tr><td>25</td><td>Multiversion Concurrency</td><td>5</td><td><span class="imp-badge imp-l">Low</span></td><td class="marks">6</td><td class="qtype">Theory</td><td>Advanced topic; low frequency</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ═══════════════════════ TOP 10 QUESTIONS ═══════════════════════ -->
+<div class="section-label">03 — Most Expected</div>
+<h2>Top 10 Predicted Exam Questions</h2>
+
+<ol class="top10-list">
+  <li>
+    <div class="top10-content">
+      <h4>Normalization Problem: 1NF → 2NF → 3NF → BCNF</h4>
+      <p>Given: R(A,B,C,D,E) with FD set. Find candidate keys, identify violations, decompose step by step.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Complex SQL Queries on given Schema</h4>
+      <p>Employee/Student DB — joins, nested subqueries, GROUP BY HAVING, EXISTS, aggregate functions.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Test Serializability of Given Schedule</h4>
+      <p>Draw Precedence Graph, determine if conflict/view serializable, find equivalent serial schedule.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Draw ER Diagram for a Real-World System</h4>
+      <p>Banking / Hospital / Library / University — entities, attributes, relationships, cardinality, keys.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>B+-Tree Insert and Delete Operations</h4>
+      <p>Given order and sequence of keys, perform insertions with splits, deletions with merges. Show all steps.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>ACID Properties with Examples</h4>
+      <p>Define Atomicity, Consistency, Isolation, Durability. Explain each with bank transaction scenario.</p>
+    </div>
+    <span class="marks-tag mt6">6M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Relational Algebra Expressions</h4>
+      <p>Write RA expressions for given queries. Evaluate step by step. Translate between SQL and RA.</p>
+    </div>
+    <span class="marks-tag mt-both">6M/16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Two-Phase Locking Protocol</h4>
+      <p>Explain growing &amp; shrinking phases, strict 2PL, rigorous 2PL. Show with lock table example.</p>
+    </div>
+    <span class="marks-tag mt-both">6M/16M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Functional Dependency Closure &amp; Candidate Keys</h4>
+      <p>Compute (A,B)+ for given FD set. Find all candidate keys. Check if schema is in BCNF.</p>
+    </div>
+    <span class="marks-tag mt6">6M</span>
+  </li>
+  <li>
+    <div class="top10-content">
+      <h4>Log-Based Recovery: Undo/Redo</h4>
+      <p>Given log records and crash point, identify transactions to undo/redo. Explain checkpoint mechanism.</p>
+    </div>
+    <span class="marks-tag mt16">16M</span>
+  </li>
+</ol>
+
+<!-- ═══════════════════════ ALGORITHMS ═══════════════════════ -->
+<div class="section-label">04 — Important Algorithms</div>
+<h2>Must-Know Algorithms &amp; Procedures</h2>
+
+<div class="two-col">
+  <div class="info-card accent-border">
+    <h3>Normalization Algorithms</h3>
+    <ul class="algo-list">
+      <li><span class="num">01</span><div><strong>Attribute Closure Algorithm</strong> — Compute X+ for FD set. Used to find candidate keys &amp; check FDs.</div></li>
+      <li><span class="num">02</span><div><strong>Minimal Cover Algorithm</strong> — 3 steps: simplify RHS, remove extraneous LHS, remove redundant FDs.</div></li>
+      <li><span class="num">03</span><div><strong>3NF Synthesis Algorithm</strong> — Create relation for each FD in minimal cover + add key relation.</div></li>
+      <li><span class="num">04</span><div><strong>BCNF Decomposition Algorithm</strong> — Find BCNF violation → split into two relations → repeat until no violations.</div></li>
+      <li><span class="num">05</span><div><strong>Lossless Join Test</strong> — Chase algorithm / verify R1∩R2 → R1 or R2.</div></li>
+    </ul>
+  </div>
+  <div class="info-card accent2-border">
+    <h3>Transaction &amp; Recovery Algorithms</h3>
+    <ul class="algo-list">
+      <li><span class="num">01</span><div><strong>Serializability Test</strong> — Build precedence graph. If no cycle → conflict serializable.</div></li>
+      <li><span class="num">02</span><div><strong>Two-Phase Locking</strong> — Phase 1 (Growing): acquire locks only. Phase 2 (Shrinking): release locks only.</div></li>
+      <li><span class="num">03</span><div><strong>Timestamp Protocol</strong> — TS(Ti) vs R-timestamp(Q) / W-timestamp(Q) comparison rules.</div></li>
+      <li><span class="num">04</span><div><strong>ARIES Recovery</strong> — Analysis → Redo → Undo phases from checkpoint.</div></li>
+      <li><span class="num">05</span><div><strong>Deadlock Detection</strong> — Wait-For Graph: cycle → deadlock → select victim → rollback.</div></li>
+    </ul>
+  </div>
+  <div class="info-card accent3-border">
+    <h3>File Structure &amp; Indexing</h3>
+    <ul class="algo-list">
+      <li><span class="num">01</span><div><strong>B-Tree Insertion</strong> — Insert at leaf. If overflow → split → push middle key up. Propagate upward.</div></li>
+      <li><span class="num">02</span><div><strong>B+-Tree Deletion</strong> — Remove from leaf. If underflow → borrow from sibling or merge. Remove separator from parent.</div></li>
+      <li><span class="num">03</span><div><strong>Static Hashing</strong> — h(K) mod M → bucket address. Handle overflow with chaining.</div></li>
+      <li><span class="num">04</span><div><strong>Extendible Hashing</strong> — Global depth &amp; local depth. Directory doubling on split.</div></li>
+      <li><span class="num">05</span><div><strong>External Sort-Merge</strong> — Pass 0: create sorted runs. Pass i: merge B-1 runs. Cost: 2×b×⌈log_{B-1}(b/B)⌉+2b.</div></li>
+    </ul>
+  </div>
+  <div class="info-card accent4-border">
+    <h3>SQL &amp; Relational Algebra</h3>
+    <ul class="algo-list">
+      <li><span class="num">01</span><div><strong>ER-to-Relational Mapping</strong> — 7 steps: strong entities → weak entities → 1:1 → 1:N → M:N → multivalued → n-ary.</div></li>
+      <li><span class="num">02</span><div><strong>SQL to RA Translation</strong> — SELECT (π), WHERE (σ), FROM (×/⋈), GROUP BY (γ), ORDER BY (τ).</div></li>
+      <li><span class="num">03</span><div><strong>Join Algorithms</strong> — Nested Loop Join, Block Nested Loop, Index Nested Loop, Sort-Merge Join, Hash Join.</div></li>
+      <li><span class="num">04</span><div><strong>Query Heuristics</strong> — Push σ &amp; π down tree. Perform most selective σ first. Combine cascaded operations.</div></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════ IMPORTANT DEFINITIONS ═══════════════════════ -->
+<div class="section-label">05 — Core Definitions</div>
+<h2>Must-Know Definitions &amp; Concepts</h2>
+
+<div class="def-grid">
+  <div class="def-card">
+    <h4>ACID Properties</h4>
+    <p>Atomicity (all-or-nothing), Consistency (valid state), Isolation (no interference), Durability (committed = permanent). Every transaction must satisfy all four.</p>
+  </div>
+  <div class="def-card">
+    <h4>Functional Dependency</h4>
+    <p>X → Y: for any two tuples t1, t2, if t1[X]=t2[X] then t1[Y]=t2[Y]. X functionally determines Y.</p>
+  </div>
+  <div class="def-card">
+    <h4>Normalization</h4>
+    <p>Process of organizing relations to reduce redundancy and dependency. Achieved by decomposing into smaller normal forms (1NF→5NF).</p>
+  </div>
+  <div class="def-card">
+    <h4>BCNF</h4>
+    <p>A relation R is in BCNF if for every non-trivial FD X→Y in R, X is a superkey of R. Stricter than 3NF.</p>
+  </div>
+  <div class="def-card">
+    <h4>Serializability</h4>
+    <p>A schedule S is serializable if its effect on the DB is equivalent to some serial schedule. Conflict serializable ⊆ view serializable.</p>
+  </div>
+  <div class="def-card">
+    <h4>Two-Phase Locking</h4>
+    <p>Growing phase: acquire locks, no releases. Shrinking phase: release locks, no new acquisitions. Lock point = end of growing phase.</p>
+  </div>
+  <div class="def-card">
+    <h4>B+-Tree</h4>
+    <p>Balanced tree where all data pointers are in leaf nodes, which are linked as a linked list. Internal nodes hold only keys for routing.</p>
+  </div>
+  <div class="def-card">
+    <h4>Three-Schema Architecture</h4>
+    <p>Internal (physical) → Conceptual (logical) → External (view) schemas. Provides data independence via two mapping layers.</p>
+  </div>
+  <div class="def-card">
+    <h4>Referential Integrity</h4>
+    <p>A foreign key value in a referencing relation must match a primary key value in the referenced relation, or be NULL.</p>
+  </div>
+  <div class="def-card">
+    <h4>Deadlock</h4>
+    <p>A state where each transaction in a set is waiting for a lock held by another transaction in the same set, creating a circular wait.</p>
+  </div>
+  <div class="def-card">
+    <h4>View Serializability</h4>
+    <p>Schedule S is view-serializable if it is view-equivalent to some serial schedule (same initial reads, same final writes, same reads-from).</p>
+  </div>
+  <div class="def-card">
+    <h4>Minimal Cover</h4>
+    <p>A canonical form of an FD set F with: single RHS attributes, no extraneous LHS attributes, no redundant FDs. Fc ≡ F.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════ COMPARISON QUESTIONS ═══════════════════════ -->
+<div class="section-label">06 — Comparison Questions</div>
+<h2>Most Expected Comparison / Differentiation Questions</h2>
+
+<div style="overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:8px;">
+<table class="comp-table">
+  <tr>
+    <th>Topic A</th><th>Topic B</th><th>Key Differences (Points)</th><th>Marks</th>
+  </tr>
+  <tr><td>DBMS vs File System</td><td>—</td><td>Data redundancy, integrity, concurrent access, security, query language, backup</td><td class="qtype">6M</td></tr>
+  <tr><td>DDL</td><td>DML</td><td>DDL defines structure (CREATE/ALTER/DROP); DML manipulates data (SELECT/INSERT/UPDATE/DELETE)</td><td class="qtype">6M</td></tr>
+  <tr><td>3NF</td><td>BCNF</td><td>3NF allows transitive dependency if dependent is key; BCNF doesn't. 3NF preserves dependencies; BCNF may not.</td><td class="qtype">6M</td></tr>
+  <tr><td>Conflict Serializability</td><td>View Serializability</td><td>CS tests via precedence graph (cycle-free); VS checks initial reads, final writes, reads-from. CS ⊆ VS.</td><td class="qtype">6M</td></tr>
+  <tr><td>B-Tree</td><td>B+-Tree</td><td>B-Tree: data in all nodes; B+-Tree: data only in leaves, leaves linked. B+-Tree better for range queries.</td><td class="qtype">6M</td></tr>
+  <tr><td>Tuple RC</td><td>Domain RC</td><td>TRC: range over tuples (∃t∈R); DRC: range over domain values. TRC uses tuple variables; DRC uses attribute variables.</td><td class="qtype">6M</td></tr>
+  <tr><td>Primary Index</td><td>Secondary Index</td><td>Primary: on ordered key field, dense/sparse; Secondary: on non-ordering or non-key, always dense with extra level.</td><td class="qtype">6M</td></tr>
+  <tr><td>Locking Protocol</td><td>Timestamp Protocol</td><td>Locking: waits → possible deadlock; Timestamp: no waiting, older timestamp wins, may rollback younger TX.</td><td class="qtype">6M</td></tr>
+</table>
+</div>
+
+<!-- ═══════════════════════ MUST STUDY / SKIP ═══════════════════════ -->
+<div class="section-label">07 — Study Strategy</div>
+<h2>Must-Study vs Can Skip</h2>
+
+<div class="two-col">
+  <div class="info-card">
+    <h3>🔴 Must Study (Never Skip)</h3>
+    <ul class="checklist">
+      <li><span class="icon">✅</span>SQL — All types of queries, JOINs, subqueries, aggregate functions, PL/SQL triggers</li>
+      <li><span class="icon">✅</span>Normalization — 1NF to BCNF with full numerical practice</li>
+      <li><span class="icon">✅</span>Serializability Testing — Precedence Graph method with examples</li>
+      <li><span class="icon">✅</span>ER Diagram — At least 3 real-world scenarios practiced</li>
+      <li><span class="icon">✅</span>B+-Tree — Insert and Delete numericals with step diagrams</li>
+      <li><span class="icon">✅</span>ACID Properties — Full definitions with bank transaction examples</li>
+      <li><span class="icon">✅</span>Two-Phase Locking — All three variants: Basic, Strict, Rigorous</li>
+      <li><span class="icon">✅</span>Functional Dependency Closure — Attribute closure algorithm</li>
+      <li><span class="icon">✅</span>Relational Algebra — All 8 operators with syntax and examples</li>
+      <li><span class="icon">✅</span>Log-Based Recovery — Undo, Redo, Undo-Redo with checkpoints</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h3>⚪ Low Priority (Skip if Time is Short)</h3>
+    <ul class="checklist">
+      <li><span class="icon">⏭️</span>5NF / Join Dependency — Rarely asked; only theory needed</li>
+      <li><span class="icon">⏭️</span>Multi-Version Concurrency Control — Advanced topic, low frequency</li>
+      <li><span class="icon">⏭️</span>History of Database Applications — Pure rote learning; low marks value</li>
+      <li><span class="icon">⏭️</span>Dangling Tuples / Nulls in Decomposition — Rarely examined separately</li>
+      <li><span class="icon">⏭️</span>External Sorting Algorithm (detailed cost analysis) — At most 6M</li>
+      <li><span class="icon">⏭️</span>Validation-Based Protocol — Lower priority than 2PL and Timestamp</li>
+      <li><span class="icon">⏭️</span>Domain Relational Calculus (deep) — TRC is more commonly asked</li>
+      <li><span class="icon">⏭️</span>RAID detailed levels beyond 0,1,5 — Brief theory sufficient</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PRIORITY ORDER ═══════════════════════ -->
+<div class="section-label">08 — Study Order</div>
+<h2>Unit-Wise Priority Order for Maximum Marks</h2>
+
+<div>
+  <div class="priority-row">
+    <span class="priority-rank">1</span>
+    <div class="priority-info">
+      <h4>Module 3 — Normalization (Study First)</h4>
+      <p>9 hrs · Guaranteed 16M numerical · Most repeated module in all university exams</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="imp-badge imp-vh">VERY HIGH</span>
+      <div class="priority-bar" style="width:120px;"></div>
+    </div>
+  </div>
+  <div class="priority-row">
+    <span class="priority-rank">2</span>
+    <div class="priority-info">
+      <h4>Module 2 — SQL &amp; Relational Algebra (Study Second)</h4>
+      <p>8 hrs · Mandatory SQL question every exam · Algebra problems always asked</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="imp-badge imp-vh">VERY HIGH</span>
+      <div class="priority-bar" style="width:110px;"></div>
+    </div>
+  </div>
+  <div class="priority-row">
+    <span class="priority-rank">3</span>
+    <div class="priority-info">
+      <h4>Module 5 — Transaction &amp; Concurrency (Study Third)</h4>
+      <p>7 hrs · Serializability numericals + ACID + 2PL = guaranteed marks</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="imp-badge imp-vh">VERY HIGH</span>
+      <div class="priority-bar" style="width:100px;"></div>
+    </div>
+  </div>
+  <div class="priority-row">
+    <span class="priority-rank">4</span>
+    <div class="priority-info">
+      <h4>Module 4 — Indexing &amp; Query Processing (Study Fourth)</h4>
+      <p>8 hrs · B+-Tree numericals + indexing types + query optimization</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="imp-badge imp-h">HIGH</span>
+      <div class="priority-bar" style="width:80px; background:var(--h);"></div>
+    </div>
+  </div>
+  <div class="priority-row">
+    <span class="priority-rank">5</span>
+    <div class="priority-info">
+      <h4>Module 1 — Intro &amp; ER Model (Study Last but Don't Skip)</h4>
+      <p>8 hrs · ER diagram drawing is a sure 16M · Foundation definitions for 6M</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+      <span class="imp-badge imp-h">HIGH</span>
+      <div class="priority-bar" style="width:70px; background:var(--h);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ EXAM STRATEGIES ═══════════════════════ -->
+<div class="section-label">09 — Exam Strategies</div>
+<h2>Emergency Preparation Plans</h2>
+
+<div class="two-col">
+  <!-- 3-HOUR PLAN -->
+  <div class="strategy-box">
+    <div class="strategy-header">
+      <h3>⚡ 3-Hour Emergency Plan</h3>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);">CRISIS MODE</span>
+    </div>
+    <div class="strategy-body">
+      <div class="step">
+        <div class="step-num">0:00</div>
+        <div class="step-content">
+          <h4>ACID + Serializability (45 mins)</h4>
+          <p>Memorize 4 ACID properties with examples. Practice 1 precedence graph problem. Learn 2PL phases.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">0:45</div>
+        <div class="step-content">
+          <h4>Normalization (50 mins)</h4>
+          <p>Revise 1NF→BCNF definitions. Practice 1 full normalization problem from 1NF to BCNF. Memorize FD closure steps.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">1:35</div>
+        <div class="step-content">
+          <h4>SQL (35 mins)</h4>
+          <p>Revise JOIN syntax, GROUP BY HAVING, aggregate functions. Write 5 sample queries covering common patterns.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2:10</div>
+        <div class="step-content">
+          <h4>ER Diagram (25 mins)</h4>
+          <p>Memorize ER notation symbols. Sketch a Bank or Library ER diagram from memory. Note entity/relationship rules.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2:35</div>
+        <div class="step-content">
+          <h4>B+-Tree + Key Definitions (25 mins)</h4>
+          <p>Memorize insertion split rules. Revise 10 key definitions: 3NF, BCNF, deadlock, log-based recovery, index types.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONE NIGHT PLAN -->
+  <div class="strategy-box">
+    <div class="strategy-header">
+      <h3>🌙 One-Night-Before Plan</h3>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent4);">8 HOURS</span>
+    </div>
+    <div class="strategy-body">
+      <div class="step">
+        <div class="step-num">Hr 1</div>
+        <div class="step-content">
+          <h4>Module 3: Full Normalization</h4>
+          <p>FD theory, Armstrong's axioms, closure algorithm, minimal cover. Solve 2 complete normalization problems (1NF→BCNF).</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 2</div>
+        <div class="step-content">
+          <h4>Module 2: SQL Deep Dive</h4>
+          <p>Practice JOIN types, nested subqueries, EXISTS, GROUP BY HAVING, aggregate. Write PL/SQL trigger &amp; cursor.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 3</div>
+        <div class="step-content">
+          <h4>Module 2: Relational Algebra + ER Mapping</h4>
+          <p>Practice all 8 RA operators. Do 1 ER-to-relational mapping problem. Convert SQL to RA.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 4</div>
+        <div class="step-content">
+          <h4>Module 5: Transactions + Serializability</h4>
+          <p>ACID, transaction states, serializability testing with precedence graph. Solve 2 schedule problems.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 5</div>
+        <div class="step-content">
+          <h4>Module 5: Concurrency + Recovery</h4>
+          <p>2PL (all variants), Timestamp protocol, Deadlock. Log-based recovery: Undo/Redo/Undo-Redo. Checkpoints.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 6</div>
+        <div class="step-content">
+          <h4>Module 4: B+-Tree Numericals</h4>
+          <p>Perform 2 B+-tree insertions (with splits) and 1 deletion from scratch. Indexing types comparison.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 7</div>
+        <div class="step-content">
+          <h4>Module 1: ER Diagram + DBMS Basics</h4>
+          <p>Draw Bank, Hospital, Library ER diagrams. Revise Three-Schema Architecture, DDL/DML, Data Independence.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">Hr 8</div>
+        <div class="step-content">
+          <h4>Revision: All Key Definitions + 10 Comparison Tables</h4>
+          <p>Quick flash-card style revision of all 12 core definitions. Memorize all 8 comparison topics. Rest well.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ HIGH SCORING TIPS ═══════════════════════ -->
+<div class="section-label">10 — Scoring Tips</div>
+<h2>High-Scoring Exam Tactics</h2>
+
+<div class="three-col">
+  <div class="info-card accent-border">
+    <h3>For 16-Mark Questions</h3>
+    <ul class="checklist">
+      <li><span class="icon">💡</span>Always draw a diagram — ER, B+-tree, precedence graph, architecture.</li>
+      <li><span class="icon">💡</span>For normalization, show each step explicitly. Don't skip from 1NF to BCNF.</li>
+      <li><span class="icon">💡</span>For SQL, write output table or explain what the query returns.</li>
+      <li><span class="icon">💡</span>Use proper notation for RA operators (σ, π, ⋈, etc.)</li>
+      <li><span class="icon">💡</span>Structure answer with: Definition → Algorithm/Steps → Example → Diagram.</li>
+    </ul>
+  </div>
+  <div class="info-card accent2-border">
+    <h3>For 6-Mark Questions</h3>
+    <ul class="checklist">
+      <li><span class="icon">💡</span>Definition + 2-3 key points + small example = perfect 6M answer.</li>
+      <li><span class="icon">💡</span>Comparison questions: use a 2-column table format.</li>
+      <li><span class="icon">💡</span>ACID: write each property as a bold header, then explain.</li>
+      <li><span class="icon">💡</span>FD Closure: show each step of computation explicitly.</li>
+      <li><span class="icon">💡</span>Keep answer to 1 page; 6M ≈ 200-250 words with diagram.</li>
+    </ul>
+  </div>
+  <div class="info-card accent3-border">
+    <h3>Common Mistake Avoidance</h3>
+    <ul class="checklist">
+      <li><span class="icon">⚠️</span>Don't confuse 3NF and BCNF — state the exact violation clearly.</li>
+      <li><span class="icon">⚠️</span>In serializability: always label the conflict type (W-R, R-W, W-W).</li>
+      <li><span class="icon">⚠️</span>B+-Tree: internal nodes do NOT have data pointers, only leaf nodes do.</li>
+      <li><span class="icon">⚠️</span>SQL: remember NULL handling — use IS NULL not = NULL.</li>
+      <li><span class="icon">⚠️</span>RA Division (÷) is different from just division — practice this separately.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════ IMPORTANT FORMULAS ═══════════════════════ -->
+<div class="section-label">11 — Formulas &amp; Key Facts</div>
+<h2>Important Formulas, Properties &amp; Rules</h2>
+
+<div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:24px;">
+  <div class="highlight-box">These are the formulas and facts most likely to appear in numerical problems. Memorize all of them.</div>
+  <div class="def-grid">
+    <div class="def-card">
+      <h4>B-Tree Order n</h4>
+      <p>Each node has ≥ ⌈n/2⌉ and ≤ n children. Root has ≥ 2 children. All leaves at same depth. Max keys/node = n-1.</p>
+    </div>
+    <div class="def-card">
+      <h4>B+-Tree Properties</h4>
+      <p>Internal node: ⌈(n-1)/2⌉ to n-1 search keys. Leaf node: ⌈(n-1)/2⌉ to n-1 records. Leaves linked as list.</p>
+    </div>
+    <div class="def-card">
+      <h4>Armstrong's Axioms</h4>
+      <p>Reflexivity: Y⊆X → X→Y. Augmentation: X→Y → XZ→YZ. Transitivity: X→Y, Y→Z → X→Z.</p>
+    </div>
+    <div class="def-card">
+      <h4>Derived Rules</h4>
+      <p>Union: X→Y, X→Z → X→YZ. Decomposition: X→YZ → X→Y and X→Z. Pseudotransitivity: X→Y, WY→Z → WX→Z.</p>
+    </div>
+    <div class="def-card">
+      <h4>Conflict Pair Types</h4>
+      <p>Only Write-Read (WR), Read-Write (RW), Write-Write (WW) pairs on same data item by different transactions create conflicts.</p>
+    </div>
+    <div class="def-card">
+      <h4>Timestamp Rules</h4>
+      <p>Read(Q): if TS(Ti) &lt; W-TS(Q) → reject. Write(Q): if TS(Ti) &lt; R-TS(Q) or TS(Ti) &lt; W-TS(Q) → reject.</p>
+    </div>
+    <div class="def-card">
+      <h4>Normal Form Check</h4>
+      <p>2NF: no partial dependency on PK. 3NF: no transitive dependency. BCNF: every determinant is a superkey. 4NF: no MVD.</p>
+    </div>
+    <div class="def-card">
+      <h4>Codd's 12 Rules (Key Ones)</h4>
+      <p>Rule 1: Info Rule. Rule 2: Guaranteed Access. Rule 6: View Updating. Rule 9: Logical Data Independence. Rule 12: Non-Subversion.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<footer>
+  CSPC2004 DATABASE ENGINEERING · EXAM ANALYSIS GUIDE · ALL 5 MODULES · 6M &amp; 16M PREDICTIONS
+  <br>
+  <span style="margin-top:8px;display:block;opacity:0.5;">Prepared for University Exam Preparation · Focus on Scoring Maximum Marks</span>
+</footer>
+
+</body>
+</html>
